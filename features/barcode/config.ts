@@ -46,7 +46,14 @@ export const BARCODE_TEXT_FONTS = [
 export type BarcodeFormat = (typeof BARCODE_FORMATS)[number]["value"];
 export type BarcodeTextPosition = "top" | "bottom";
 export type BarcodeTextFontFamily =
-  (typeof BARCODE_TEXT_FONTS)[number]["value"];
+  | (typeof BARCODE_TEXT_FONTS)[number]["value"]
+  | `custom:${string}`;
+
+export interface ImportedBarcodeFont {
+  id: string;
+  name: string;
+  fontFamily: string;
+}
 
 export interface BarcodeSettings {
   prefix: string;

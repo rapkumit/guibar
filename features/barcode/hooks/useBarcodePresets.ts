@@ -113,9 +113,9 @@ function isSavedPreset(value: unknown): value is SavedPreset {
         preset.barcodeTextSize >= 6 &&
         preset.barcodeTextSize <= 36)) &&
     (preset.textFontFamily === undefined ||
-      BARCODE_TEXT_FONTS.some(
-        (font) => font.value === preset.textFontFamily
-      )) &&
+      BARCODE_TEXT_FONTS.some((font) => font.value === preset.textFontFamily) ||
+      (typeof preset.textFontFamily === "string" &&
+        /^custom:[a-f0-9]{64}$/i.test(preset.textFontFamily))) &&
     (preset.extraLabelTextSize === undefined ||
       (typeof preset.extraLabelTextSize === "number" &&
         Number.isFinite(preset.extraLabelTextSize) &&

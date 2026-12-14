@@ -5,13 +5,21 @@ import {
   BARCODE_FORMATS,
   BARCODE_TEXT_FONTS,
   PAPER_SIZES,
+  type ImportedBarcodeFont,
   type BarcodeSettings,
 } from "@/features/barcode/config";
 import SequenceModifierEditor from "@/features/barcode/components/SequenceModifierEditor";
 
-interface BarcodeSettingsFormProps {
+export interface BarcodeSettingsFormProps {
   settings: BarcodeSettings;
   onSettingsChange: (changes: Partial<BarcodeSettings>) => void;
+  importedFonts: ImportedBarcodeFont[];
+  isLoadingFonts: boolean;
+  fontNotice: string;
+  fontError: string;
+  fontSelectionMissing: boolean;
+  onFontImport: (file: File) => Promise<void>;
+  onFontRemove: (id: string) => Promise<void>;
 }
 
 function getNormalizedNumber(event: ChangeEvent<HTMLInputElement>) {
@@ -31,6 +39,13 @@ function getNormalizedNumber(event: ChangeEvent<HTMLInputElement>) {
 export default function BarcodeSettingsForm({
   settings,
   onSettingsChange,
+  importedFonts,
+  isLoadingFonts,
+  fontNotice,
+  fontError,
+  fontSelectionMissing,
+  onFontImport,
+  onFontRemove,
 }: BarcodeSettingsFormProps) {
   const updateSettings = (changes: Partial<BarcodeSettings>) => {
     onSettingsChange(changes);
@@ -234,6 +249,23 @@ export default function BarcodeSettingsForm({
                     {font.label}
                   </option>
                 ))}
+                {importedFonts.length > 0 && (
+                  <optgroup label="Imported fonts">
+                    {importedFonts.map((font) => (
+                      <option
+                        key={font.id}
+                        value={`custom:${font.id}`}
+                      >
+                        {font.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {fontSelectionMissing && (
+                  <option value={settings.textFontFamily}>
+                    Missing imported font
+                  </option>
+                )}
               </select>
             </div>
             <div className="space-y-1.5">
@@ -260,6 +292,72 @@ export default function BarcodeSettingsForm({
                 className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-800"
               />
             </div>
+          </div>
+          <div className="space-y-2">
+            <label
+              htmlFor="font-file"
+              className="block text-xs font-semibold text-gray-600 dark:text-zinc-300"
+            >
+              Import a font file
+            </label>
+            <input
+              id="font-file"
+              type="file"
+              accept=".woff2,.woff,.ttf,.otf"
+              disabled={isLoadingFonts}
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = "";
+                if (file) void onFontImport(file);
+              }}
+              className="w-full text-sm text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:font-semibold dark:text-zinc-300 dark:file:bg-zinc-800"
+            />
+            <p className="text-xs leading-relaxed text-gray-500 dark:text-zinc-400">
+              WOFF2, WOFF, TTF, and OTF files are saved in this browser only.
+            </p>
+            {isLoadingFonts && (
+              <p className="text-xs text-gray-500" role="status">
+                Loading imported fonts...
+              </p>
+            )}
+            {fontSelectionMissing && (
+              <p className="text-xs text-amber-700" role="status">
+                This preset references a font not imported in this browser.
+                Re-import that file or choose another font.
+              </p>
+            )}
+            {fontNotice && (
+              <p className="text-xs text-green-700" role="status">
+                {fontNotice}
+              </p>
+            )}
+            {fontError && (
+              <p className="text-xs text-red-600" role="alert">
+                {fontError}
+              </p>
+            )}
+            {importedFonts.length > 0 && (
+              <ul className="space-y-1">
+                {importedFonts.map((font) => (
+                  <li
+                    key={font.id}
+                    className="flex items-center justify-between gap-2 text-xs"
+                  >
+                    <span className="min-w-0 truncate" title={font.name}>
+                      {font.name}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`Remove imported font ${font.name}`}
+                      onClick={() => void onFontRemove(font.id)}
+                      className="shrink-0 rounded px-2 py-1 text-red-600 hover:bg-red-50 dark:hover:bg-zinc-800"
+                    >
+                      Remove
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           <p className="text-xs leading-relaxed text-gray-500 dark:text-zinc-400">
             The font applies to readable barcode text and extra text on labels.

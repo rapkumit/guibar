@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import JsBarcode from "jsbarcode";
 import type {
   BarcodeFormat,
-  BarcodeTextFontFamily,
   BarcodeTextPosition,
 } from "@/features/barcode/config";
 
@@ -15,7 +14,7 @@ interface BarcodeTagProps {
   showBarcodeText: boolean;
   barcodeTextPosition: BarcodeTextPosition;
   barcodeTextSize: number;
-  textFontFamily: BarcodeTextFontFamily;
+  fontFamilyForRendering: string;
   extraLabelTextSize: number;
   widthPx: number;
   heightPx: number;
@@ -30,7 +29,7 @@ export default function BarcodeTag({
   showBarcodeText,
   barcodeTextPosition,
   barcodeTextSize,
-  textFontFamily,
+  fontFamilyForRendering,
   extraLabelTextSize,
   widthPx,
   heightPx,
@@ -80,7 +79,9 @@ export default function BarcodeTag({
         fontSize: safeTextSize,
         textPosition: barcodeTextPosition,
         textMargin: 2,
-        ...(textFontFamily === "default" ? {} : { font: textFontFamily }),
+        ...(fontFamilyForRendering === "default"
+          ? {}
+          : { font: fontFamilyForRendering }),
       });
     } catch (error) {
       svg.innerHTML = "";
@@ -103,7 +104,7 @@ export default function BarcodeTag({
     showBarcodeText,
     barcodeTextPosition,
     safeTextSize,
-    textFontFamily,
+    fontFamilyForRendering,
     extraLabelTextSize,
     isValid,
     heightPx,
@@ -127,7 +128,9 @@ export default function BarcodeTag({
             <span
               style={{
                 fontFamily:
-                  textFontFamily === "default" ? undefined : textFontFamily,
+                  fontFamilyForRendering === "default"
+                    ? undefined
+                    : fontFamilyForRendering,
                 fontSize: `${extraLabelTextSize}px`,
                 lineHeight: `${extraLabelTextSize + 4}px`,
               }}

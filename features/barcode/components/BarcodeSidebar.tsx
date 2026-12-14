@@ -3,17 +3,32 @@
 import Image from "next/image";
 import { useState } from "react";
 import type { BarcodeSettings } from "@/features/barcode/config";
+import type { ImportedBarcodeFont } from "@/features/barcode/config";
 import BarcodePresetManager from "@/features/barcode/components/BarcodePresetManager";
 import BarcodeSettingsForm from "@/features/barcode/components/BarcodeSettingsForm";
 
 interface BarcodeSidebarProps {
   settings: BarcodeSettings;
   onSettingsChange: (changes: Partial<BarcodeSettings>) => void;
+  importedFonts: ImportedBarcodeFont[];
+  isLoadingFonts: boolean;
+  fontNotice: string;
+  fontError: string;
+  fontSelectionMissing: boolean;
+  onFontImport: (file: File) => Promise<void>;
+  onFontRemove: (id: string) => Promise<void>;
 }
 
 export default function BarcodeSidebar({
   settings,
   onSettingsChange,
+  importedFonts,
+  isLoadingFonts,
+  fontNotice,
+  fontError,
+  fontSelectionMissing,
+  onFontImport,
+  onFontRemove,
 }: BarcodeSidebarProps) {
   const [settingsOpen, setSettingsOpen] = useState(true);
 
@@ -57,6 +72,13 @@ export default function BarcodeSidebar({
         <BarcodeSettingsForm
           settings={settings}
           onSettingsChange={onSettingsChange}
+          importedFonts={importedFonts}
+          isLoadingFonts={isLoadingFonts}
+          fontNotice={fontNotice}
+          fontError={fontError}
+          fontSelectionMissing={fontSelectionMissing}
+          onFontImport={onFontImport}
+          onFontRemove={onFontRemove}
         />
         <button
           type="button"

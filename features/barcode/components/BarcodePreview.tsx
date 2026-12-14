@@ -9,11 +9,13 @@ import type { BarcodeLayout } from "@/features/barcode/lib/layout";
 interface BarcodePreviewProps {
   settings: BarcodeSettings;
   layout: BarcodeLayout;
+  fontFamilyForRendering: string;
 }
 
 export default function BarcodePreview({
   settings,
   layout,
+  fontFamilyForRendering,
 }: BarcodePreviewProps) {
   const selectedPaper = PAPER_SIZES[settings.paperType];
 
@@ -122,7 +124,7 @@ export default function BarcodePreview({
                     showBarcodeText={settings.showBarcodeText}
                     barcodeTextPosition={settings.barcodeTextPosition}
                     barcodeTextSize={settings.barcodeTextSize}
-                    textFontFamily={settings.textFontFamily}
+                    fontFamilyForRendering={fontFamilyForRendering}
                     extraLabelTextSize={settings.extraLabelTextSize}
                     widthPx={layout.itemWidthPx}
                     heightPx={layout.itemHeightPx}

@@ -16,6 +16,7 @@
 - Choose from supported barcode standards, including Code 128, EAN/UPC, ITF, MSI, Codabar, Pharmacode, Code 39, and Code 93.
 - Show or hide the readable barcode text, position it above or below the bars, and adjust its size.
 - Choose a text font and set the size of custom extra text on selected IDs or ranges.
+- Import WOFF2, WOFF, TTF, or OTF fonts for use in barcode text and custom labels. Imported fonts stay in IndexedDB on this browser; exported presets reference but do not include font files.
 - Print multiple copies of each barcode ID.
 - Choose whether barcodes fill down columns or across rows.
 - Customize paper size, page margins, tag dimensions, spacing, and padding.

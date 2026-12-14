@@ -2,12 +2,17 @@
 
 import BarcodePreview from "@/features/barcode/components/BarcodePreview";
 import BarcodeSidebar from "@/features/barcode/components/BarcodeSidebar";
+import useBarcodeFonts from "@/features/barcode/hooks/useBarcodeFonts";
 import useBarcodeSettings from "@/features/barcode/hooks/useBarcodeSettings";
 import { createBarcodeLayout } from "@/features/barcode/lib/layout";
 
 export default function BarcodeGenerator() {
   const { settings, generatedSequence, handleSettingsChange } =
     useBarcodeSettings();
+  const fontSettings = useBarcodeFonts({
+    selectedFont: settings.textFontFamily,
+    onSettingsChange: handleSettingsChange,
+  });
   const layout = createBarcodeLayout(settings, generatedSequence);
 
   return (
@@ -15,8 +20,19 @@ export default function BarcodeGenerator() {
       <BarcodeSidebar
         settings={settings}
         onSettingsChange={handleSettingsChange}
+        importedFonts={fontSettings.importedFonts}
+        isLoadingFonts={fontSettings.isLoadingFonts}
+        fontNotice={fontSettings.fontNotice}
+        fontError={fontSettings.fontError}
+        fontSelectionMissing={fontSettings.fontSelectionMissing}
+        onFontImport={fontSettings.importFont}
+        onFontRemove={fontSettings.removeFont}
       />
-      <BarcodePreview settings={settings} layout={layout} />
+      <BarcodePreview
+        settings={settings}
+        layout={layout}
+        fontFamilyForRendering={fontSettings.fontFamilyForRendering}
+      />
     </div>
   );
 }
