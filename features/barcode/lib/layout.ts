@@ -15,10 +15,48 @@ export interface BarcodeLayout {
   itemWidthPx: number;
   itemHeightPx: number;
   pages: BarcodeItem[][];
+  pageBarcodeCounts: number[];
+  paperBarcodeCounts: {
+    id: keyof typeof PAPER_SIZES;
+    label: string;
+    countPerPage: number;
+  }[];
+  barcodeCounts: { id: string; display: string; count: number }[];
+  totalBarcodeCount: number;
 }
 
 const cmToPx = (cm: number) => Math.round(cm * 37.795);
 const mmToPx = (mm: number) => Math.round(mm * 3.7795);
+
+function countBarcodesPerPage(
+  paperWidthMm: number,
+  paperHeightMm: number,
+  settings: BarcodeSettings
+): number {
+  const paperWidthPx = mmToPx(paperWidthMm);
+  const paperHeightPx = mmToPx(paperHeightMm);
+  const marginPx = cmToPx(Math.max(0, settings.marginCm));
+  const gapPx = cmToPx(Math.max(0, settings.barcodeGapCm));
+  const itemWidthPx = cmToPx(settings.barcodeWidthCm);
+  const itemHeightPx = cmToPx(settings.barcodeHeightCm);
+
+  if (itemWidthPx <= 0 || itemHeightPx <= 0) return 0;
+
+  const printableWidthPx = paperWidthPx - marginPx * 2;
+  const printableHeightPx = paperHeightPx - marginPx * 2;
+  if (printableWidthPx <= 0 || printableHeightPx <= 0) return 0;
+
+  const rowsPerPage = Math.max(
+    1,
+    Math.floor((printableHeightPx + gapPx) / (itemHeightPx + gapPx))
+  );
+  const colsPerPage = Math.max(
+    1,
+    Math.floor((printableWidthPx + gapPx) / (itemWidthPx + gapPx))
+  );
+
+  return rowsPerPage * colsPerPage;
+}
 
 export function createBarcodeLayout(
   settings: BarcodeSettings,
@@ -44,6 +82,7 @@ export function createBarcodeLayout(
   );
 
   const allItems: BarcodeItem[] = [];
+  const barcodeCounts: BarcodeLayout["barcodeCounts"] = [];
   sequence.forEach((numStr) => {
     const modifier = findLastMatchingBarcodeId(
       settings.sequenceModifiers,
@@ -55,6 +94,14 @@ export function createBarcodeLayout(
       Number.isFinite(modifier.copies)
         ? Math.max(0, Math.floor(modifier.copies))
         : settings.pcsPerCode;
+
+    if (copies > 0) {
+      barcodeCounts.push({
+        id: numStr,
+        display: `${settings.prefix}${numStr}${settings.suffix}`,
+        count: copies,
+      });
+    }
 
     for (let copy = 0; copy < copies; copy++) {
       allItems.push({
@@ -70,6 +117,19 @@ export function createBarcodeLayout(
     pages.push(allItems.slice(index, index + itemsPerPageCount));
   }
 
+  const pageBarcodeCounts = pages.map((page) => page.length);
+  const paperBarcodeCounts = Object.entries(PAPER_SIZES).map(
+    ([id, paper]) => ({
+      id: id as keyof typeof PAPER_SIZES,
+      label: paper.label,
+      countPerPage: countBarcodesPerPage(
+        paper.widthMm,
+        paper.heightMm,
+        settings
+      ),
+    })
+  );
+
   return {
     paperWidthPx,
     paperHeightPx,
@@ -79,5 +139,9 @@ export function createBarcodeLayout(
     itemWidthPx,
     itemHeightPx,
     pages,
+    pageBarcodeCounts,
+    paperBarcodeCounts,
+    barcodeCounts,
+    totalBarcodeCount: allItems.length,
   };
 }

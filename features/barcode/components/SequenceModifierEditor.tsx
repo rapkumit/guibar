@@ -12,11 +12,17 @@ export default function SequenceModifierEditor({
   onSettingsChange,
 }: SequenceModifierEditorProps) {
   return (
-    <details className="rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-zinc-700 dark:bg-zinc-800/50">
-      <summary className="cursor-pointer text-base font-bold">
-        <span className="flex items-center justify-between">
+    <details className="group rounded-xl border border-gray-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
+      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold text-gray-800 transition-colors hover:bg-gray-50 dark:text-gray-100 dark:hover:bg-zinc-800/60">
+        <span
+          aria-hidden="true"
+          className="inline-block w-3 shrink-0 text-center leading-none transition-transform group-open:rotate-90"
+        >
+          &gt;
+        </span>
+        <span className="flex min-w-0 flex-1 items-center justify-between gap-3">
           <span>Sequence modifier</span>
-          <span className="text-xs font-normal text-gray-500">
+          <span className="text-xs font-normal text-gray-500 dark:text-zinc-400">
             {settings.sequenceModifiers.length
               ? `${settings.sequenceModifiers.length} ${
                   settings.sequenceModifiers.length === 1 ? "rule" : "rules"
@@ -25,7 +31,7 @@ export default function SequenceModifierEditor({
           </span>
         </span>
       </summary>
-      <div className="mt-3 space-y-3">
+      <div className="space-y-3 border-t border-gray-200 p-4 dark:border-zinc-700">
         <p className="text-xs text-gray-500">
           IDs/ranges apply only to the generated sequence. Later matching rules
           override earlier copy counts. Blank copies uses the default per ID; 0

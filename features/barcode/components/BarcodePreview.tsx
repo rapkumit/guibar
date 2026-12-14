@@ -1,6 +1,7 @@
 "use client";
 
 import BarcodeTag from "@/features/barcode/components/BarcodeTag";
+import BarcodeCountSummary from "@/features/barcode/components/BarcodeCountSummary";
 import { PAPER_SIZES, type BarcodeSettings } from "@/features/barcode/config";
 import { matchesBarcodeId } from "@/features/barcode/lib/labels";
 import type { BarcodeLayout } from "@/features/barcode/lib/layout";
@@ -49,6 +50,10 @@ export default function BarcodePreview({
             display: none !important;
           }
 
+          .no-print {
+            display: none !important;
+          }
+
           .print-page {
             display: block !important;
             box-shadow: none !important;
@@ -73,6 +78,7 @@ export default function BarcodePreview({
       `}</style>
 
       <main className="print-preview @container flex min-w-0 flex-1 flex-col items-center gap-8 overflow-auto p-3 sm:p-5 xl:p-8">
+        <BarcodeCountSummary layout={layout} />
         {layout.pages.length === 0 ? (
           <div
             style={{
