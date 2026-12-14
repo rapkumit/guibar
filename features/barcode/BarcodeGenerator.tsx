@@ -16,7 +16,7 @@ export default function BarcodeGenerator() {
   const layout = createBarcodeLayout(settings, generatedSequence);
 
   return (
-    <div className="print-root flex min-h-screen flex-col bg-gray-100 font-sans text-gray-800 dark:bg-zinc-950 dark:text-gray-100 xl:h-screen xl:flex-row">
+    <div className="print-root flex min-h-dvh flex-col bg-gray-100 font-sans text-gray-800 dark:bg-zinc-950 dark:text-gray-100 xl:h-dvh xl:flex-row">
       <BarcodeSidebar
         settings={settings}
         onSettingsChange={handleSettingsChange}

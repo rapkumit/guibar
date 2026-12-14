@@ -79,7 +79,7 @@ export default function BarcodePreview({
         }
       `}</style>
 
-      <main className="print-preview @container flex min-w-0 flex-1 flex-col items-center gap-8 overflow-auto p-3 sm:p-5 xl:p-8">
+      <main className="print-preview @container flex min-w-0 flex-1 flex-col items-center gap-5 overflow-auto bg-zinc-100 p-3 sm:p-5 xl:gap-6 xl:p-8 dark:bg-zinc-950">
         <BarcodeCountSummary layout={layout} />
         {layout.pages.length === 0 ? (
           <div

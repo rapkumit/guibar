@@ -12,11 +12,11 @@ export default function SequenceModifierEditor({
   onSettingsChange,
 }: SequenceModifierEditorProps) {
   return (
-    <details className="group rounded-xl border border-gray-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
+    <details className="group/sequence-modifier rounded-xl border border-gray-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
       <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold text-gray-800 transition-colors hover:bg-gray-50 dark:text-gray-100 dark:hover:bg-zinc-800/60">
         <span
           aria-hidden="true"
-          className="inline-block w-3 shrink-0 text-center leading-none transition-transform group-open:rotate-90"
+          className="inline-block w-3 shrink-0 text-center leading-none transition-transform group-open/sequence-modifier:rotate-90"
         >
           &gt;
         </span>

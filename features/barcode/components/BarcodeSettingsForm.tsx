@@ -55,16 +55,16 @@ export default function BarcodeSettingsForm({
     <div className="flex flex-col gap-3">
       <details
         open
-        className="group rounded-xl border border-gray-200 bg-white dark:border-zinc-700 dark:bg-zinc-900"
+        className="group/sequence rounded-xl border border-gray-200 bg-white dark:border-zinc-700 dark:bg-zinc-900"
       >
         <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold text-gray-800 transition-colors hover:bg-gray-50 dark:text-gray-100 dark:hover:bg-zinc-800/60">
           <span
             aria-hidden="true"
-            className="inline-block w-3 shrink-0 text-center leading-none transition-transform group-open:rotate-90"
+            className="inline-block w-3 shrink-0 text-center leading-none transition-transform group-open/sequence:rotate-90"
           >
             &gt;
           </span>
-          <span>Generate sequence</span>
+          <span>Sequence</span>
         </summary>
         <div className="space-y-4 border-t border-gray-200 p-4 dark:border-zinc-700">
           <div className="grid grid-cols-2 gap-3">
@@ -122,6 +122,10 @@ export default function BarcodeSettingsForm({
               />
             </div>
           </div>
+          <SequenceModifierEditor
+            settings={settings}
+            onSettingsChange={onSettingsChange}
+          />
         </div>
       </details>
 
@@ -133,10 +137,10 @@ export default function BarcodeSettingsForm({
           >
             &gt;
           </span>
-          <span>Barcode format &amp; text</span>
+          <span>Barcode</span>
         </summary>
-        <div className="space-y-4 border-t border-gray-200 p-4 dark:border-zinc-700">
-          <div className="space-y-1.5">
+        <div className="space-y-3 border-t border-gray-200 p-3 dark:border-zinc-700">
+          <div className="space-y-1">
             <label
               htmlFor="barcode-format"
               className="block text-xs font-semibold text-gray-600 dark:text-zinc-300"
@@ -160,8 +164,7 @@ export default function BarcodeSettingsForm({
               ))}
             </select>
             <p className="text-xs leading-relaxed text-gray-500 dark:text-zinc-400">
-              Each standard has its own data rules. ITF keeps the existing
-              numeric-only behavior; other formats encode the full generated ID.
+              ITF encodes digits only; other standards encode the full generated ID.
             </p>
           </div>
           <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-zinc-300">
@@ -175,8 +178,8 @@ export default function BarcodeSettingsForm({
             />
             Show readable barcode text
           </label>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
+          <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-1">
               <label
                 htmlFor="barcode-text-position"
                 className="block text-xs font-semibold text-gray-600 dark:text-zinc-300"
@@ -225,8 +228,8 @@ export default function BarcodeSettingsForm({
               />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
+          <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-1">
               <label
                 htmlFor="barcode-text-font"
                 className="block text-xs font-semibold text-gray-600 dark:text-zinc-300"
@@ -268,7 +271,7 @@ export default function BarcodeSettingsForm({
                 )}
               </select>
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               <label
                 htmlFor="extra-text-size"
                 className="block text-xs font-semibold text-gray-600 dark:text-zinc-300"
@@ -293,7 +296,7 @@ export default function BarcodeSettingsForm({
               />
             </div>
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <label
               htmlFor="font-file"
               className="block text-xs font-semibold text-gray-600 dark:text-zinc-300"
@@ -359,14 +362,6 @@ export default function BarcodeSettingsForm({
               </ul>
             )}
           </div>
-          <p className="text-xs leading-relaxed text-gray-500 dark:text-zinc-400">
-            The font applies to readable barcode text and extra text on labels.
-            Current defaults preserve the existing appearance.
-          </p>
-          <p className="text-xs leading-relaxed text-gray-500 dark:text-zinc-400">
-            Use Sequence modifiers below to add custom text to selected IDs or
-            ranges.
-          </p>
         </div>
       </details>
 
@@ -378,9 +373,20 @@ export default function BarcodeSettingsForm({
           >
             &gt;
           </span>
-          <span>Sheet layout</span>
+          <span>Sheet</span>
         </summary>
-        <div className="space-y-4 border-t border-gray-200 p-4 dark:border-zinc-700">
+        <div className="space-y-3 border-t border-gray-200 p-3 dark:border-zinc-700">
+          <details className="group/sheet-paper rounded-xl border border-gray-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
+            <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold text-gray-800 transition-colors hover:bg-gray-50 dark:text-gray-100 dark:hover:bg-zinc-800/60">
+              <span
+                aria-hidden="true"
+                className="inline-block w-3 shrink-0 text-center leading-none transition-transform group-open/sheet-paper:rotate-90"
+              >
+                &gt;
+              </span>
+              <span>Paper &amp; margins</span>
+            </summary>
+            <div className="space-y-4 border-t border-gray-200 p-4 dark:border-zinc-700">
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-gray-600 dark:text-zinc-300">Paper size</label>
             <select
@@ -433,20 +439,20 @@ export default function BarcodeSettingsForm({
               className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-800"
             />
           </div>
-        </div>
-      </details>
+            </div>
+          </details>
 
-      <details className="group rounded-xl border border-gray-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
-        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold text-gray-800 transition-colors hover:bg-gray-50 dark:text-gray-100 dark:hover:bg-zinc-800/60">
-          <span
-            aria-hidden="true"
-            className="inline-block w-3 shrink-0 text-center leading-none transition-transform group-open:rotate-90"
-          >
-            &gt;
-          </span>
-          <span>Barcode/tag layout</span>
-        </summary>
-        <div className="space-y-4 border-t border-gray-200 p-4 dark:border-zinc-700">
+          <details className="group/sheet-tag rounded-xl border border-gray-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
+            <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold text-gray-800 transition-colors hover:bg-gray-50 dark:text-gray-100 dark:hover:bg-zinc-800/60">
+              <span
+                aria-hidden="true"
+                className="inline-block w-3 shrink-0 text-center leading-none transition-transform group-open/sheet-tag:rotate-90"
+              >
+                &gt;
+              </span>
+              <span>Tag layout</span>
+            </summary>
+            <div className="space-y-4 border-t border-gray-200 p-4 dark:border-zinc-700">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-gray-600 dark:text-zinc-300">Tag gap (cm)</label>
@@ -511,12 +517,10 @@ export default function BarcodeSettingsForm({
               />
             </div>
           </div>
+            </div>
+          </details>
         </div>
       </details>
-      <SequenceModifierEditor
-        settings={settings}
-        onSettingsChange={onSettingsChange}
-      />
     </div>
   );
 }

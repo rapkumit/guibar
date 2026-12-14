@@ -185,12 +185,12 @@ export default function useBarcodePresets({
   const savePreset = () => {
     if (presetStorageError) {
       setPresetNotice(presetStorageError);
-      return;
+      return false;
     }
     const name = presetName.trim();
     if (!name) {
       setPresetNotice("Enter a name for this preset.");
-      return;
+      return false;
     }
 
     const updatedPresets = [
@@ -203,18 +203,65 @@ export default function useBarcodePresets({
       setSelectedPresetName(name);
       setPresetName(name);
       setPresetNotice(`Preset "${name}" saved on this device.`);
+      return true;
     } catch (error) {
       setPresetNotice(
         `Could not save preset: ${
           error instanceof Error ? error.message : "Unknown storage error."
         }`
       );
+      return false;
     }
   };
 
-  const loadPreset = () => {
+  const renamePreset = (newName: string) => {
+    if (presetStorageError) {
+      setPresetNotice(presetStorageError);
+      return false;
+    }
+    const name = newName.trim();
+    if (!name) {
+      setPresetNotice("Enter a name for this preset.");
+      return false;
+    }
+    const selectedPreset = savedPresets.find(
+      (preset) => preset.name === selectedPresetName
+    );
+    if (!selectedPreset) {
+      setPresetNotice("Select a saved preset to rename.");
+      return false;
+    }
+    if (
+      name !== selectedPresetName &&
+      savedPresets.some((preset) => preset.name === name)
+    ) {
+      setPresetNotice(`A preset named "${name}" already exists.`);
+      return false;
+    }
+
+    try {
+      storePresets(
+        savedPresets.map((preset) =>
+          preset.name === selectedPresetName ? { ...preset, name } : preset
+        )
+      );
+      setSelectedPresetName(name);
+      setPresetName(name);
+      setPresetNotice(`Preset renamed to "${name}".`);
+      return true;
+    } catch (error) {
+      setPresetNotice(
+        `Could not rename preset: ${
+          error instanceof Error ? error.message : "Unknown storage error."
+        }`
+      );
+      return false;
+    }
+  };
+
+  const loadPreset = (presetNameToLoad = selectedPresetName) => {
     const preset = savedPresets.find(
-      (savedPreset) => savedPreset.name === selectedPresetName
+      (savedPreset) => savedPreset.name === presetNameToLoad
     );
     if (!preset) {
       setPresetNotice("Select a saved preset to load.");
@@ -361,6 +408,7 @@ export default function useBarcodePresets({
     presetStorageError,
     savedPresets,
     savePreset,
+    renamePreset,
     loadPreset,
     deletePreset,
     exportPresets,
