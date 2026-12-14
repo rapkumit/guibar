@@ -8,7 +8,7 @@ import {
   type BarcodeSettings,
 } from "@/features/barcode/config";
 
-interface SavedPreset
+export interface SavedPreset
   extends Omit<BarcodeSettings, "barcodeOrder" | "sequenceModifiers"> {
   name: string;
   barcodeOrder?: BarcodeOrder;
@@ -71,6 +71,7 @@ function isSavedPreset(value: unknown): value is SavedPreset {
 
   return (
     typeof preset.name === "string" &&
+    preset.name.trim().length > 0 &&
     typeof preset.prefix === "string" &&
     typeof preset.suffix === "string" &&
     typeof preset.paperType === "string" &&
@@ -81,25 +82,28 @@ function isSavedPreset(value: unknown): value is SavedPreset {
     numericSettings.every(
       (key) => typeof preset[key] === "number" && Number.isFinite(preset[key])
     ) &&
-    (Array.isArray(preset.sequenceModifiers)
-      ? preset.sequenceModifiers.every(
+    (preset.sequenceModifiers === undefined ||
+      (Array.isArray(preset.sequenceModifiers) &&
+        preset.sequenceModifiers.every(
           (modifier) =>
             typeof modifier === "object" &&
             modifier !== null &&
             typeof modifier.ids === "string" &&
             (modifier.copies === undefined ||
               (typeof modifier.copies === "number" &&
-                Number.isFinite(modifier.copies))) &&
+                Number.isFinite(modifier.copies) &&
+                modifier.copies >= 0)) &&
             typeof modifier.text === "string"
-        )
-      : Array.isArray(preset.extraLabels) &&
+        ))) &&
+    (preset.extraLabels === undefined ||
+      (Array.isArray(preset.extraLabels) &&
         preset.extraLabels.every(
           (label) =>
             typeof label === "object" &&
             label !== null &&
             typeof label.ids === "string" &&
             typeof label.text === "string"
-        ))
+        )))
   );
 }
 
@@ -216,6 +220,81 @@ export default function useBarcodePresets({
     }
   };
 
+  const exportPresets = () => {
+    if (savedPresets.length === 0) {
+      setPresetNotice("No saved presets to export.");
+      return;
+    }
+
+    try {
+      const blob = new Blob([JSON.stringify(savedPresets, null, 2)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "guibar-presets.json";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      setPresetNotice(
+        `Exported ${savedPresets.length} ${
+          savedPresets.length === 1 ? "preset" : "presets"
+        }.`
+      );
+    } catch (error) {
+      setPresetNotice(
+        `Could not export presets: ${
+          error instanceof Error ? error.message : "Unknown export error."
+        }`
+      );
+    }
+  };
+
+  const importPresets = (json: string) => {
+    if (presetStorageError) {
+      setPresetNotice(presetStorageError);
+      return;
+    }
+
+    try {
+      const parsed: unknown = JSON.parse(json);
+      if (
+        !Array.isArray(parsed) ||
+        parsed.length === 0 ||
+        !parsed.every(isSavedPreset)
+      ) {
+        throw new Error(
+          "The file is not a valid guibar presets export."
+        );
+      }
+
+      const presetsByName = new Map(
+        savedPresets.map((preset) => [preset.name, preset])
+      );
+      parsed.forEach((preset) => {
+        presetsByName.set(preset.name, preset);
+      });
+      const updatedPresets = Array.from(presetsByName.values());
+
+      storePresets(updatedPresets);
+      setSelectedPresetName(parsed[0]?.name ?? "");
+      setPresetName(parsed[0]?.name ?? "");
+      setPresetNotice(
+        `Imported ${parsed.length} ${
+          parsed.length === 1 ? "preset" : "presets"
+        }.`
+      );
+    } catch (error) {
+      setPresetNotice(
+        `Could not import presets: ${
+          error instanceof Error ? error.message : "Unknown import error."
+        }`
+      );
+    }
+  };
+
   return {
     presetName,
     setPresetName,
@@ -228,5 +307,7 @@ export default function useBarcodePresets({
     savePreset,
     loadPreset,
     deletePreset,
+    exportPresets,
+    importPresets,
   };
 }

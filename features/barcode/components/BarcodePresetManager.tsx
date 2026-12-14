@@ -1,5 +1,6 @@
 "use client";
 
+import type { ChangeEvent, FormEvent } from "react";
 import type { BarcodeSettings } from "@/features/barcode/config";
 import useBarcodePresets from "@/features/barcode/hooks/useBarcodePresets";
 
@@ -24,7 +25,30 @@ export default function BarcodePresetManager({
     savePreset,
     loadPreset,
     deletePreset,
+    exportPresets,
+    importPresets,
   } = useBarcodePresets({ settings, onSettingsChange });
+
+  const handleSaveSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    savePreset();
+  };
+
+  const handleImport = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    try {
+      importPresets(await file.text());
+    } catch (error) {
+      setPresetNotice(
+        `Could not read preset file: ${
+          error instanceof Error ? error.message : "Unknown file error."
+        }`
+      );
+    }
+  };
 
   return (
     <details className="group rounded-xl border border-gray-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
@@ -48,29 +72,6 @@ export default function BarcodePresetManager({
         <p className="text-xs leading-relaxed text-gray-500 dark:text-zinc-400">
           Saved in this browser on this device.
         </p>
-        <div className="space-y-1.5">
-          <label
-            className="block text-xs font-semibold text-gray-600 dark:text-zinc-300"
-            htmlFor="preset-name"
-          >
-            Preset name
-          </label>
-          <input
-            id="preset-name"
-            type="text"
-            value={presetName}
-            onChange={(event) => setPresetName(event.target.value)}
-            placeholder="e.g. Small price tags"
-            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-800"
-          />
-        </div>
-        <button
-          type="button"
-          onClick={savePreset}
-          className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
-        >
-          Save current settings
-        </button>
         <div className="space-y-2">
           <select
             aria-label="Select a saved preset"
@@ -89,27 +90,78 @@ export default function BarcodePresetManager({
               </option>
             ))}
           </select>
-          <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={loadPreset}
             disabled={!selectedPresetName}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold transition-colors enabled:hover:bg-gray-100 disabled:opacity-50 dark:border-zinc-700 dark:enabled:hover:bg-zinc-800"
+            className="w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2 text-sm font-semibold text-gray-800 transition-colors enabled:hover:bg-gray-100 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-gray-100 dark:enabled:hover:bg-zinc-700"
           >
             Load
           </button>
+        </div>
+        <form className="space-y-2" onSubmit={handleSaveSubmit}>
+          <div className="space-y-1.5">
+            <label
+              className="block text-xs font-semibold text-gray-600 dark:text-zinc-300"
+              htmlFor="preset-name"
+            >
+              Preset name
+            </label>
+            <input
+              id="preset-name"
+              type="text"
+              value={presetName}
+              onChange={(event) => setPresetName(event.target.value)}
+              placeholder="e.g. Small price tags"
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-800"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="submit"
+              className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+            >
+              Save
+            </button>
+            <button
+              type="button"
+              onClick={deletePreset}
+              disabled={!selectedPresetName}
+              className="w-full rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white transition-colors enabled:hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400 dark:disabled:bg-zinc-700 dark:disabled:text-zinc-500"
+            >
+              Delete
+            </button>
+          </div>
+        </form>
+        <div className="grid grid-cols-2 gap-2">
+          <label
+            htmlFor="preset-import"
+            className="cursor-pointer rounded-lg border border-gray-300 px-3 py-2 text-center text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-100 dark:border-zinc-700 dark:text-gray-200 dark:hover:bg-zinc-800"
+          >
+            Import JSON
+            <input
+              id="preset-import"
+              type="file"
+              accept="application/json,.json"
+              onChange={handleImport}
+              className="sr-only"
+            />
+          </label>
           <button
             type="button"
-            onClick={deletePreset}
-            disabled={!selectedPresetName}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-red-600 transition-colors enabled:hover:bg-red-50 disabled:opacity-50 dark:border-zinc-700 dark:enabled:hover:bg-zinc-800"
+            onClick={exportPresets}
+            disabled={savedPresets.length === 0}
+            className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 transition-colors enabled:hover:bg-gray-100 disabled:opacity-50 dark:border-zinc-700 dark:text-gray-200 dark:enabled:hover:bg-zinc-800"
           >
-            Delete
+            Export JSON
           </button>
-          </div>
         </div>
         {(presetNotice || presetStorageError) && (
-          <p className="text-xs leading-relaxed text-gray-600 dark:text-gray-300" role="status">
+          <p
+            className="rounded-lg bg-gray-50 px-3 py-2 text-xs leading-relaxed text-gray-600 dark:bg-zinc-800 dark:text-gray-300"
+            role="status"
+            aria-live="polite"
+          >
             {presetNotice || presetStorageError}
           </p>
         )}
