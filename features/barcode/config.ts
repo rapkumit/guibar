@@ -18,7 +18,7 @@ export interface BarcodeSettings {
   barcodeHeightCm: number;
   paddingCm: number;
   barcodeGapCm: number;
-  extraLabels: { ids: string; text: string }[];
+  sequenceModifiers: { ids: string; copies?: number; text: string }[];
 }
 
 export const DEFAULT_BARCODE_SETTINGS: BarcodeSettings = {
@@ -34,5 +34,5 @@ export const DEFAULT_BARCODE_SETTINGS: BarcodeSettings = {
   barcodeHeightCm: 2,
   paddingCm: 0.1,
   barcodeGapCm: 0.2,
-  extraLabels: [],
+  sequenceModifiers: [],
 };

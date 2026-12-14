@@ -6,7 +6,7 @@ import { createBarcodeLayout } from "../features/barcode/lib/layout";
 import useBarcodeSettings from "../features/barcode/hooks/useBarcodeSettings";
 
 export default function BarcodeGenerator() {
-  const { settings, generatedSequence, handleSettingsChange, generate } =
+  const { settings, generatedSequence, handleSettingsChange } =
     useBarcodeSettings();
   const layout = createBarcodeLayout(settings, generatedSequence);
 
@@ -15,7 +15,6 @@ export default function BarcodeGenerator() {
       <Sidebar
         settings={settings}
         onSettingsChange={handleSettingsChange}
-        onGenerate={generate}
       />
       <BarcodePreview settings={settings} layout={layout} />
     </div>

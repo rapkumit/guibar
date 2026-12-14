@@ -81,7 +81,7 @@ export default function BarcodePreview({
             }}
             className="flex items-center justify-center rounded-sm border border-gray-400 bg-white text-gray-400 shadow-lg"
           >
-            Click &quot;Generate&quot; to build sequence
+            No barcodes to preview. Check the sequence range and copy counts.
           </div>
         ) : (
           layout.pages.map((pageItems, pageIdx) => (
@@ -111,7 +111,7 @@ export default function BarcodePreview({
                     heightPx={layout.itemHeightPx}
                     paddingCm={settings.paddingCm}
                     extraLabelText={
-                      settings.extraLabels.find((label) =>
+                      settings.sequenceModifiers.find((label) =>
                         matchesBarcodeId(label.ids, item.numStr)
                       )?.text
                     }

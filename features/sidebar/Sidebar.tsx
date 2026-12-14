@@ -1,22 +1,41 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useSyncExternalStore } from "react";
+import {
+  type ChangeEvent,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { PAPER_SIZES, type BarcodeSettings } from "../barcode/config";
 
-interface SavedPreset extends BarcodeSettings {
+interface SavedPreset extends Omit<BarcodeSettings, "sequenceModifiers"> {
   name: string;
+  sequenceModifiers?: BarcodeSettings["sequenceModifiers"];
+  extraLabels?: { ids: string; text: string }[];
 }
 
 interface SidebarProps {
   settings: BarcodeSettings;
   onSettingsChange: (settings: Partial<BarcodeSettings>) => void;
-  onGenerate: () => void;
 }
 
 const PRESETS_STORAGE_KEY = "guibar-barcode-presets";
 const PRESETS_CHANGE_EVENT = "guibar-presets-change";
 const PRESETS_STORAGE_ERROR = "!storage-error:";
+
+function getNormalizedNumber(event: ChangeEvent<HTMLInputElement>) {
+  const input = event.currentTarget;
+  if (!input.value) return 0;
+
+  const numberParts = input.value.match(/^(-?)(\d*)(\.\d*)?$/);
+  const normalized = numberParts
+    ? `${numberParts[1]}${
+        numberParts[2].replace(/^0+(?=\d)/, "") || "0"
+      }${numberParts[3] ?? ""}`
+    : input.value;
+  if (input.value !== normalized) input.value = normalized;
+  return Number(normalized);
+}
 
 function subscribeToPresets(onChange: () => void) {
   window.addEventListener("storage", onChange);
@@ -71,21 +90,31 @@ function isSavedPreset(value: unknown): value is SavedPreset {
     numericSettings.every(
       (key) => typeof preset[key] === "number" && Number.isFinite(preset[key])
     ) &&
-    Array.isArray(preset.extraLabels) &&
-    preset.extraLabels.every(
-      (label) =>
-        typeof label === "object" &&
-        label !== null &&
-        typeof label.ids === "string" &&
-        typeof label.text === "string"
-    )
+    (Array.isArray(preset.sequenceModifiers)
+      ? preset.sequenceModifiers.every(
+          (modifier) =>
+            typeof modifier === "object" &&
+            modifier !== null &&
+            typeof modifier.ids === "string" &&
+            (modifier.copies === undefined ||
+              (typeof modifier.copies === "number" &&
+                Number.isFinite(modifier.copies))) &&
+            typeof modifier.text === "string"
+        )
+      : Array.isArray(preset.extraLabels) &&
+        preset.extraLabels.every(
+          (label) =>
+            typeof label === "object" &&
+            label !== null &&
+            typeof label.ids === "string" &&
+            typeof label.text === "string"
+        ))
   );
 }
 
 export default function Sidebar({
   settings,
   onSettingsChange,
-  onGenerate,
 }: SidebarProps) {
   const [settingsOpen, setSettingsOpen] = useState(true);
   const [presetName, setPresetName] = useState("");
@@ -160,8 +189,14 @@ export default function Sidebar({
       return;
     }
 
-    const { name, ...presetSettings } = preset;
-    onSettingsChange(presetSettings);
+    const { name, extraLabels, ...presetSettings } = preset;
+    onSettingsChange({
+      ...presetSettings,
+      sequenceModifiers:
+        preset.sequenceModifiers ??
+        extraLabels?.map((label) => ({ ...label })) ??
+        [],
+    });
     setPresetName(name);
     setPresetNotice(`Preset "${name}" loaded.`);
   };
@@ -254,7 +289,7 @@ export default function Sidebar({
           >
             Save current settings
           </button>
-          <div className="flex gap-2">
+          <div className="space-y-2">
             <select
               aria-label="Select a saved preset"
               value={selectedPresetName}
@@ -263,7 +298,7 @@ export default function Sidebar({
                 setPresetName(event.target.value);
                 setPresetNotice("");
               }}
-              className="min-w-0 flex-1 rounded border px-2 py-1.5 text-sm dark:bg-zinc-800"
+              className="w-full min-w-0 rounded border px-2 py-1.5 text-sm dark:bg-zinc-800"
             >
               <option value="">Choose a preset</option>
               {savedPresets.map((preset) => (
@@ -272,22 +307,24 @@ export default function Sidebar({
                 </option>
               ))}
             </select>
-            <button
-              type="button"
-              onClick={loadPreset}
-              disabled={!selectedPresetName}
-              className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-semibold enabled:hover:bg-gray-100 disabled:opacity-50 dark:border-zinc-700 dark:enabled:hover:bg-zinc-700"
-            >
-              Load
-            </button>
-            <button
-              type="button"
-              onClick={deletePreset}
-              disabled={!selectedPresetName}
-              className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-semibold text-red-600 enabled:hover:bg-red-50 disabled:opacity-50 dark:border-zinc-700 dark:enabled:hover:bg-zinc-700"
-            >
-              Delete
-            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={loadPreset}
+                disabled={!selectedPresetName}
+                className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm font-semibold enabled:hover:bg-gray-100 disabled:opacity-50 dark:border-zinc-700 dark:enabled:hover:bg-zinc-700"
+              >
+                Load
+              </button>
+              <button
+                type="button"
+                onClick={deletePreset}
+                disabled={!selectedPresetName}
+                className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-sm font-semibold text-red-600 enabled:hover:bg-red-50 disabled:opacity-50 dark:border-zinc-700 dark:enabled:hover:bg-zinc-700"
+              >
+                Delete
+              </button>
+            </div>
           </div>
           {(presetNotice || presetStorageError) && (
             <p className="text-xs text-gray-600 dark:text-gray-300" role="status">
@@ -324,7 +361,9 @@ export default function Sidebar({
               <input
                 type="number"
                 value={settings.startVal}
-                onChange={(event) => updateSettings({ startVal: Number(event.target.value) })}
+                onChange={(event) =>
+                  updateSettings({ startVal: getNormalizedNumber(event) })
+                }
                 className="w-full rounded border px-2 py-1 text-sm dark:bg-zinc-800"
               />
             </div>
@@ -333,7 +372,9 @@ export default function Sidebar({
               <input
                 type="number"
                 value={settings.endVal}
-                onChange={(event) => updateSettings({ endVal: Number(event.target.value) })}
+                onChange={(event) =>
+                  updateSettings({ endVal: getNormalizedNumber(event) })
+                }
                 className="w-full rounded border px-2 py-1 text-sm dark:bg-zinc-800"
               />
             </div>
@@ -342,17 +383,13 @@ export default function Sidebar({
               <input
                 type="number"
                 value={settings.increment}
-                onChange={(event) => updateSettings({ increment: Number(event.target.value) })}
+                onChange={(event) =>
+                  updateSettings({ increment: getNormalizedNumber(event) })
+                }
                 className="w-full rounded border px-2 py-1 text-sm dark:bg-zinc-800"
               />
             </div>
           </div>
-          <button
-            onClick={onGenerate}
-            className="mt-4 w-full rounded-md bg-blue-600 py-2 font-semibold text-white transition-colors hover:bg-blue-700"
-          >
-            Generate
-          </button>
         </section>
 
         <section className="space-y-3 rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-zinc-700 dark:bg-zinc-800/50">
@@ -380,7 +417,9 @@ export default function Sidebar({
                 type="number"
                 step="0.1"
                 value={settings.marginCm}
-                onChange={(event) => updateSettings({ marginCm: Number(event.target.value) })}
+                onChange={(event) =>
+                  updateSettings({ marginCm: getNormalizedNumber(event) })
+                }
                 className="w-full rounded border px-2 py-1 text-sm dark:bg-zinc-800"
               />
             </div>
@@ -391,7 +430,9 @@ export default function Sidebar({
                 step="0.05"
                 min="0"
                 value={settings.barcodeGapCm}
-                onChange={(event) => updateSettings({ barcodeGapCm: Number(event.target.value) })}
+                onChange={(event) =>
+                  updateSettings({ barcodeGapCm: getNormalizedNumber(event) })
+                }
                 className="w-full rounded border px-2 py-1 text-sm dark:bg-zinc-800"
               />
             </div>
@@ -401,7 +442,9 @@ export default function Sidebar({
                 type="number"
                 min="1"
                 value={settings.pcsPerCode}
-                onChange={(event) => updateSettings({ pcsPerCode: Number(event.target.value) })}
+                onChange={(event) =>
+                  updateSettings({ pcsPerCode: getNormalizedNumber(event) })
+                }
                 className="w-full rounded border px-2 py-1 text-sm dark:bg-zinc-800"
               />
             </div>
@@ -412,7 +455,7 @@ export default function Sidebar({
                 step="0.1"
                 value={settings.barcodeWidthCm}
                 onChange={(event) =>
-                  updateSettings({ barcodeWidthCm: Number(event.target.value) })
+                  updateSettings({ barcodeWidthCm: getNormalizedNumber(event) })
                 }
                 className="w-full rounded border px-2 py-1 text-sm dark:bg-zinc-800"
               />
@@ -424,7 +467,7 @@ export default function Sidebar({
                 step="0.1"
                 value={settings.barcodeHeightCm}
                 onChange={(event) =>
-                  updateSettings({ barcodeHeightCm: Number(event.target.value) })
+                  updateSettings({ barcodeHeightCm: getNormalizedNumber(event) })
                 }
                 className="w-full rounded border px-2 py-1 text-sm dark:bg-zinc-800"
               />
@@ -436,7 +479,9 @@ export default function Sidebar({
                 step="0.05"
                 min="0"
                 value={settings.paddingCm}
-                onChange={(event) => updateSettings({ paddingCm: Number(event.target.value) })}
+                onChange={(event) =>
+                  updateSettings({ paddingCm: getNormalizedNumber(event) })
+                }
                 className="w-full rounded border px-2 py-1 text-sm dark:bg-zinc-800"
               />
             </div>
@@ -446,11 +491,11 @@ export default function Sidebar({
         <details className="rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-zinc-700 dark:bg-zinc-800/50">
           <summary className="cursor-pointer text-base font-bold">
             <span className="flex items-center justify-between">
-              <span>Text per barcode ID</span>
+              <span>Sequence modifier</span>
               <span className="text-xs font-normal text-gray-500">
-                {settings.extraLabels.length
-                  ? `${settings.extraLabels.length} ${
-                      settings.extraLabels.length === 1 ? "rule" : "rules"
+                {settings.sequenceModifiers.length
+                  ? `${settings.sequenceModifiers.length} ${
+                      settings.sequenceModifiers.length === 1 ? "rule" : "rules"
                     }`
                   : "Optional"}
               </span>
@@ -458,47 +503,105 @@ export default function Sidebar({
           </summary>
           <div className="mt-3 space-y-3">
             <p className="text-xs text-gray-500">
-              Use commas or &amp; between IDs, and a hyphen for an inclusive range. Keep leading zeros; all IDs in a row share the text.
+              IDs/ranges apply only to the generated sequence. Later matching rules override earlier copy counts. Blank copies uses the default per ID; 0 omits the ID.
             </p>
-            {settings.extraLabels.map((label, index) => (
+            {settings.sequenceModifiers.map((modifier, index) => (
               <div
                 key={index}
                 className="flex flex-col gap-2 rounded-md border border-gray-200 bg-white p-2 dark:border-zinc-700 dark:bg-zinc-900"
               >
-                <input
-                  type="text"
-                  aria-label={`Barcode IDs for label ${index + 1}`}
-                  value={label.ids}
-                  onChange={(event) =>
-                    updateSettings({
-                      extraLabels: settings.extraLabels.map((item, itemIndex) =>
-                        itemIndex === index ? { ...item, ids: event.target.value } : item
-                      ),
-                    })
-                  }
-                  placeholder="IDs (e.g. 0001, 0003, or 1001-1010)"
-                  className="w-full min-w-0 rounded border px-2 py-1.5 text-sm dark:bg-zinc-800"
-                />
-                <input
-                  type="text"
-                  aria-label={`Text for barcode IDs ${label.ids || index + 1}`}
-                  value={label.text}
-                  onChange={(event) =>
-                    updateSettings({
-                      extraLabels: settings.extraLabels.map((item, itemIndex) =>
-                        itemIndex === index ? { ...item, text: event.target.value } : item
-                      ),
-                    })
-                  }
-                  placeholder="Text (e.g. $12.99)"
-                  className="w-full min-w-0 rounded border px-2 py-1.5 text-sm dark:bg-zinc-800"
-                />
+                <div className="grid grid-cols-[minmax(0,1fr)_5rem] items-end gap-2">
+                  <div className="min-w-0">
+                    <label
+                      htmlFor={`modifier-ids-${index}`}
+                      className="mb-1 block text-xs font-semibold text-gray-500"
+                    >
+                      IDs
+                    </label>
+                    <input
+                      id={`modifier-ids-${index}`}
+                      type="text"
+                      value={modifier.ids}
+                      onChange={(event) =>
+                        updateSettings({
+                          sequenceModifiers: settings.sequenceModifiers.map(
+                            (item, itemIndex) =>
+                              itemIndex === index
+                                ? { ...item, ids: event.target.value }
+                                : item
+                          ),
+                        })
+                      }
+                      placeholder="IDs or range"
+                      className="w-full min-w-0 rounded border px-2 py-1.5 text-sm dark:bg-zinc-800"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor={`modifier-copies-${index}`}
+                      className="mb-1 block text-xs font-semibold text-gray-500"
+                    >
+                      Copies
+                    </label>
+                    <input
+                      id={`modifier-copies-${index}`}
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      value={modifier.copies ?? ""}
+                      placeholder={`Default ${settings.pcsPerCode}`}
+                      onChange={(event) => {
+                        const digits = event.target.value;
+                        if (!/^\d*$/.test(digits)) return;
+                        const value = digits.replace(/^0+(?=\d)/, "");
+
+                        updateSettings({
+                          sequenceModifiers: settings.sequenceModifiers.map(
+                            (item, itemIndex) =>
+                              itemIndex === index
+                                ? {
+                                    ...item,
+                                    copies: digits ? Number(value) : undefined,
+                                  }
+                                : item
+                          ),
+                        });
+                      }}
+                      className="w-full rounded border px-2 py-1.5 text-sm dark:bg-zinc-800"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label
+                    htmlFor={`modifier-text-${index}`}
+                    className="mb-1 block text-xs font-semibold text-gray-500"
+                  >
+                    Extra text (optional)
+                  </label>
+                  <input
+                    id={`modifier-text-${index}`}
+                    type="text"
+                    value={modifier.text}
+                    onChange={(event) =>
+                      updateSettings({
+                        sequenceModifiers: settings.sequenceModifiers.map(
+                          (item, itemIndex) =>
+                            itemIndex === index
+                              ? { ...item, text: event.target.value }
+                              : item
+                        ),
+                      })
+                    }
+                    placeholder="e.g. $12.99"
+                    className="w-full min-w-0 rounded border px-2 py-1.5 text-sm dark:bg-zinc-800"
+                  />
+                </div>
                 <button
                   type="button"
-                  aria-label={`Remove text for barcode IDs ${label.ids || index + 1}`}
+                  aria-label={`Remove sequence modifier for IDs ${modifier.ids || index + 1}`}
                   onClick={() =>
                     updateSettings({
-                      extraLabels: settings.extraLabels.filter(
+                      sequenceModifiers: settings.sequenceModifiers.filter(
                         (_, itemIndex) => itemIndex !== index
                       ),
                     })
@@ -513,12 +616,15 @@ export default function Sidebar({
               type="button"
               onClick={() =>
                 updateSettings({
-                  extraLabels: [...settings.extraLabels, { ids: "", text: "" }],
+                  sequenceModifiers: [
+                    ...settings.sequenceModifiers,
+                    { ids: "", text: "" },
+                  ],
                 })
               }
               className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm font-semibold transition-colors hover:bg-gray-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
             >
-              Add ID text
+              Add modifier
             </button>
           </div>
         </details>

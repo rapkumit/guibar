@@ -21,3 +21,13 @@ export function matchesBarcodeId(idList: string, barcodeId: string): boolean {
     );
   });
 }
+
+export function findLastMatchingBarcodeId<T extends { ids: string }>(
+  rules: readonly T[],
+  barcodeId: string
+): T | undefined {
+  for (let index = rules.length - 1; index >= 0; index--) {
+    const rule = rules[index];
+    if (matchesBarcodeId(rule.ids, barcodeId)) return rule;
+  }
+}

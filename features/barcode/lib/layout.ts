@@ -1,4 +1,5 @@
 import { PAPER_SIZES, type BarcodeSettings } from "../config";
+import { findLastMatchingBarcodeId } from "./labels";
 
 export interface BarcodeItem {
   numStr: string;
@@ -44,7 +45,18 @@ export function createBarcodeLayout(
 
   const allItems: BarcodeItem[] = [];
   sequence.forEach((numStr) => {
-    for (let copy = 0; copy < settings.pcsPerCode; copy++) {
+    const modifier = findLastMatchingBarcodeId(
+      settings.sequenceModifiers,
+      numStr
+    );
+    const copies =
+      modifier &&
+      modifier.copies !== undefined &&
+      Number.isFinite(modifier.copies)
+        ? Math.max(0, Math.floor(modifier.copies))
+        : settings.pcsPerCode;
+
+    for (let copy = 0; copy < copies; copy++) {
       allItems.push({
         numStr,
         display: `${settings.prefix}${numStr}${settings.suffix}`,
