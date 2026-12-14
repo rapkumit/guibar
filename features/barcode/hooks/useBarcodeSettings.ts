@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import {
   DEFAULT_BARCODE_SETTINGS,
   type BarcodeSettings,
-} from "../config";
+} from "@/features/barcode/config";
 
 export default function useBarcodeSettings() {
   const [settings, setSettings] = useState<BarcodeSettings>(

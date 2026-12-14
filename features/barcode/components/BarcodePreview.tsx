@@ -1,9 +1,9 @@
 "use client";
 
-import BarcodeTag from "./BarcodeTag";
-import { PAPER_SIZES, type BarcodeSettings } from "../config";
-import { matchesBarcodeId } from "../lib/labels";
-import type { BarcodeLayout } from "../lib/layout";
+import BarcodeTag from "@/features/barcode/components/BarcodeTag";
+import { PAPER_SIZES, type BarcodeSettings } from "@/features/barcode/config";
+import { matchesBarcodeId } from "@/features/barcode/lib/labels";
+import type { BarcodeLayout } from "@/features/barcode/lib/layout";
 
 interface BarcodePreviewProps {
   settings: BarcodeSettings;

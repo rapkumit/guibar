@@ -1,5 +1,5 @@
-import { PAPER_SIZES, type BarcodeSettings } from "../config";
-import { findLastMatchingBarcodeId } from "./labels";
+import { PAPER_SIZES, type BarcodeSettings } from "@/features/barcode/config";
+import { findLastMatchingBarcodeId } from "@/features/barcode/lib/labels";
 
 export interface BarcodeItem {
   numStr: string;

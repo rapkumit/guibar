@@ -1,0 +1,220 @@
+"use client";
+
+import { useState, useSyncExternalStore } from "react";
+import { PAPER_SIZES, type BarcodeSettings } from "@/features/barcode/config";
+
+interface SavedPreset extends Omit<BarcodeSettings, "sequenceModifiers"> {
+  name: string;
+  sequenceModifiers?: BarcodeSettings["sequenceModifiers"];
+  extraLabels?: { ids: string; text: string }[];
+}
+
+interface UseBarcodePresetsOptions {
+  settings: BarcodeSettings;
+  onSettingsChange: (changes: Partial<BarcodeSettings>) => void;
+}
+
+const PRESETS_STORAGE_KEY = "guibar-barcode-presets";
+const PRESETS_CHANGE_EVENT = "guibar-presets-change";
+const PRESETS_STORAGE_ERROR = "!storage-error:";
+
+function subscribeToPresets(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(PRESETS_CHANGE_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(PRESETS_CHANGE_EVENT, onChange);
+  };
+}
+
+function getPresetsSnapshot() {
+  try {
+    return window.localStorage.getItem(PRESETS_STORAGE_KEY) ?? "[]";
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Unknown storage error.";
+    return `${PRESETS_STORAGE_ERROR}${message}`;
+  }
+}
+
+function getServerPresetsSnapshot() {
+  return "[]";
+}
+
+function storePresets(presets: SavedPreset[]) {
+  window.localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(presets));
+  window.dispatchEvent(new Event(PRESETS_CHANGE_EVENT));
+}
+
+function isSavedPreset(value: unknown): value is SavedPreset {
+  if (typeof value !== "object" || value === null) return false;
+
+  const preset = value as Record<string, unknown>;
+  const numericSettings = [
+    "startVal",
+    "endVal",
+    "increment",
+    "marginCm",
+    "pcsPerCode",
+    "barcodeWidthCm",
+    "barcodeHeightCm",
+    "paddingCm",
+    "barcodeGapCm",
+  ] as const;
+
+  return (
+    typeof preset.name === "string" &&
+    typeof preset.prefix === "string" &&
+    typeof preset.suffix === "string" &&
+    typeof preset.paperType === "string" &&
+    preset.paperType in PAPER_SIZES &&
+    numericSettings.every(
+      (key) => typeof preset[key] === "number" && Number.isFinite(preset[key])
+    ) &&
+    (Array.isArray(preset.sequenceModifiers)
+      ? preset.sequenceModifiers.every(
+          (modifier) =>
+            typeof modifier === "object" &&
+            modifier !== null &&
+            typeof modifier.ids === "string" &&
+            (modifier.copies === undefined ||
+              (typeof modifier.copies === "number" &&
+                Number.isFinite(modifier.copies))) &&
+            typeof modifier.text === "string"
+        )
+      : Array.isArray(preset.extraLabels) &&
+        preset.extraLabels.every(
+          (label) =>
+            typeof label === "object" &&
+            label !== null &&
+            typeof label.ids === "string" &&
+            typeof label.text === "string"
+        ))
+  );
+}
+
+export default function useBarcodePresets({
+  settings,
+  onSettingsChange,
+}: UseBarcodePresetsOptions) {
+  const [presetName, setPresetName] = useState("");
+  const [selectedPresetName, setSelectedPresetName] = useState("");
+  const [presetNotice, setPresetNotice] = useState("");
+  const presetsSnapshot = useSyncExternalStore(
+    subscribeToPresets,
+    getPresetsSnapshot,
+    getServerPresetsSnapshot
+  );
+
+  let savedPresets: SavedPreset[] = [];
+  let presetStorageError = "";
+  if (presetsSnapshot.startsWith(PRESETS_STORAGE_ERROR)) {
+    presetStorageError = `Could not load saved presets: ${presetsSnapshot.slice(
+      PRESETS_STORAGE_ERROR.length
+    )}`;
+  } else {
+    try {
+      const parsed: unknown = JSON.parse(presetsSnapshot);
+      if (!Array.isArray(parsed) || !parsed.every(isSavedPreset)) {
+        throw new Error("Saved presets have an invalid format.");
+      }
+      savedPresets = parsed;
+    } catch (error) {
+      presetStorageError = `Could not load saved presets: ${
+        error instanceof Error ? error.message : "Unknown storage error."
+      }`;
+    }
+  }
+
+  const savePreset = () => {
+    if (presetStorageError) {
+      setPresetNotice(presetStorageError);
+      return;
+    }
+    const name = presetName.trim();
+    if (!name) {
+      setPresetNotice("Enter a name for this preset.");
+      return;
+    }
+
+    const updatedPresets = [
+      ...savedPresets.filter((preset) => preset.name !== name),
+      { name, ...settings },
+    ];
+
+    try {
+      storePresets(updatedPresets);
+      setSelectedPresetName(name);
+      setPresetName(name);
+      setPresetNotice(`Preset "${name}" saved on this device.`);
+    } catch (error) {
+      setPresetNotice(
+        `Could not save preset: ${
+          error instanceof Error ? error.message : "Unknown storage error."
+        }`
+      );
+    }
+  };
+
+  const loadPreset = () => {
+    const preset = savedPresets.find(
+      (savedPreset) => savedPreset.name === selectedPresetName
+    );
+    if (!preset) {
+      setPresetNotice("Select a saved preset to load.");
+      return;
+    }
+
+    const { name, extraLabels, ...presetSettings } = preset;
+    onSettingsChange({
+      ...presetSettings,
+      sequenceModifiers:
+        preset.sequenceModifiers ??
+        extraLabels?.map((label) => ({ ...label })) ??
+        [],
+    });
+    setPresetName(name);
+    setPresetNotice(`Preset "${name}" loaded.`);
+  };
+
+  const deletePreset = () => {
+    if (presetStorageError) {
+      setPresetNotice(presetStorageError);
+      return;
+    }
+    const updatedPresets = savedPresets.filter(
+      (preset) => preset.name !== selectedPresetName
+    );
+    if (updatedPresets.length === savedPresets.length) {
+      setPresetNotice("Select a saved preset to delete.");
+      return;
+    }
+
+    try {
+      storePresets(updatedPresets);
+      setSelectedPresetName("");
+      setPresetName("");
+      setPresetNotice("Preset deleted from this device.");
+    } catch (error) {
+      setPresetNotice(
+        `Could not delete preset: ${
+          error instanceof Error ? error.message : "Unknown storage error."
+        }`
+      );
+    }
+  };
+
+  return {
+    presetName,
+    setPresetName,
+    selectedPresetName,
+    setSelectedPresetName,
+    presetNotice,
+    setPresetNotice,
+    presetStorageError,
+    savedPresets,
+    savePreset,
+    loadPreset,
+    deletePreset,
+  };
+}
