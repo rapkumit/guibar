@@ -19,8 +19,6 @@
 - **Flexible Sheet Layout:** Customize paper size, margins, tag dimensions, spacing, padding, and fill order (by row or column).
 - **Print Preview & Presets:** Preview sheets responsively before printing and modify presets in your browser.
 
-**NOTE:** Your presets stay on your device. Guibar stores them in this browser; they are not uploaded or synced to other devices. (will be adding that feature in future releases)
-
 ## Development
 
 If you're a regular user, just use the [github page](https://rapkumit.github.io/guibar/)
