@@ -20,11 +20,6 @@
 - **Automatic Saving:** Your current barcode settings are saved as you edit them.
 - **Print Preview & Presets:** Preview sheets responsively before printing and modify presets in your browser.
 
-<<<<<<< HEAD
-**NOTE:** Your current settings and presets stay on your device. Guibar stores them in this browser; they are not uploaded or synced to other devices. (will be adding that feature in future releases)
-
-=======
->>>>>>> origin/main
 ## Development
 
 If you're a regular user, just use the [github page](https://rapkumit.github.io/guibar/)
