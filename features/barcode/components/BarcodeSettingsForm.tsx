@@ -1,7 +1,12 @@
 "use client";
 
 import type { ChangeEvent } from "react";
-import { PAPER_SIZES, type BarcodeSettings } from "@/features/barcode/config";
+import {
+  BARCODE_FORMATS,
+  BARCODE_TEXT_FONTS,
+  PAPER_SIZES,
+  type BarcodeSettings,
+} from "@/features/barcode/config";
 import SequenceModifierEditor from "@/features/barcode/components/SequenceModifierEditor";
 
 interface BarcodeSettingsFormProps {
@@ -102,6 +107,168 @@ export default function BarcodeSettingsForm({
               />
             </div>
           </div>
+        </div>
+      </details>
+
+      <details className="group rounded-xl border border-gray-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
+        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold text-gray-800 transition-colors hover:bg-gray-50 dark:text-gray-100 dark:hover:bg-zinc-800/60">
+          <span
+            aria-hidden="true"
+            className="inline-block w-3 shrink-0 text-center leading-none transition-transform group-open:rotate-90"
+          >
+            &gt;
+          </span>
+          <span>Barcode format &amp; text</span>
+        </summary>
+        <div className="space-y-4 border-t border-gray-200 p-4 dark:border-zinc-700">
+          <div className="space-y-1.5">
+            <label
+              htmlFor="barcode-format"
+              className="block text-xs font-semibold text-gray-600 dark:text-zinc-300"
+            >
+              Barcode standard
+            </label>
+            <select
+              id="barcode-format"
+              value={settings.barcodeFormat}
+              onChange={(event) =>
+                updateSettings({
+                  barcodeFormat: event.target.value as BarcodeSettings["barcodeFormat"],
+                })
+              }
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 font-sans text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-800"
+            >
+              {BARCODE_FORMATS.map((format) => (
+                <option key={format.value} value={format.value}>
+                  {format.label}
+                </option>
+              ))}
+            </select>
+            <p className="text-xs leading-relaxed text-gray-500 dark:text-zinc-400">
+              Each standard has its own data rules. ITF keeps the existing
+              numeric-only behavior; other formats encode the full generated ID.
+            </p>
+          </div>
+          <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-zinc-300">
+            <input
+              type="checkbox"
+              checked={settings.showBarcodeText}
+              onChange={(event) =>
+                updateSettings({ showBarcodeText: event.target.checked })
+              }
+              className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            />
+            Show readable barcode text
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="barcode-text-position"
+                className="block text-xs font-semibold text-gray-600 dark:text-zinc-300"
+              >
+                Text position
+              </label>
+              <select
+                id="barcode-text-position"
+                value={settings.barcodeTextPosition}
+                onChange={(event) =>
+                  updateSettings({
+                    barcodeTextPosition:
+                      event.target.value as BarcodeSettings["barcodeTextPosition"],
+                  })
+                }
+                disabled={!settings.showBarcodeText}
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 font-sans text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800"
+              >
+                <option value="bottom">Below barcode</option>
+                <option value="top">Above barcode</option>
+              </select>
+            </div>
+            <div className="space-y-1.5">
+              <label
+                htmlFor="barcode-text-size"
+                className="block text-xs font-semibold text-gray-600 dark:text-zinc-300"
+              >
+                Text size (px)
+              </label>
+              <input
+                id="barcode-text-size"
+                type="number"
+                min="6"
+                max="36"
+                value={settings.barcodeTextSize}
+                onChange={(event) =>
+                  updateSettings({
+                    barcodeTextSize: Math.min(
+                      36,
+                      Math.max(6, getNormalizedNumber(event))
+                    ),
+                  })
+                }
+                disabled={!settings.showBarcodeText}
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="barcode-text-font"
+                className="block text-xs font-semibold text-gray-600 dark:text-zinc-300"
+              >
+                Text font
+              </label>
+              <select
+                id="barcode-text-font"
+                value={settings.textFontFamily}
+                onChange={(event) =>
+                  updateSettings({
+                    textFontFamily:
+                      event.target.value as BarcodeSettings["textFontFamily"],
+                  })
+                }
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 font-sans text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-800"
+              >
+                {BARCODE_TEXT_FONTS.map((font) => (
+                  <option key={font.value} value={font.value}>
+                    {font.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1.5">
+              <label
+                htmlFor="extra-text-size"
+                className="block text-xs font-semibold text-gray-600 dark:text-zinc-300"
+              >
+                Extra text size (px)
+              </label>
+              <input
+                id="extra-text-size"
+                type="number"
+                min="6"
+                max="36"
+                value={settings.extraLabelTextSize}
+                onChange={(event) =>
+                  updateSettings({
+                    extraLabelTextSize: Math.min(
+                      36,
+                      Math.max(6, getNormalizedNumber(event))
+                    ),
+                  })
+                }
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-800"
+              />
+            </div>
+          </div>
+          <p className="text-xs leading-relaxed text-gray-500 dark:text-zinc-400">
+            The font applies to readable barcode text and extra text on labels.
+            Current defaults preserve the existing appearance.
+          </p>
+          <p className="text-xs leading-relaxed text-gray-500 dark:text-zinc-400">
+            Use Sequence modifiers below to add custom text to selected IDs or
+            ranges.
+          </p>
         </div>
       </details>
 

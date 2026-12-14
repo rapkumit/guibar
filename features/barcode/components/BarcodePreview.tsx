@@ -118,6 +118,12 @@ export default function BarcodePreview({
                     key={`${pageIdx}-${itemIdx}`}
                     value={item.numStr}
                     displayValue={item.display}
+                    barcodeFormat={settings.barcodeFormat}
+                    showBarcodeText={settings.showBarcodeText}
+                    barcodeTextPosition={settings.barcodeTextPosition}
+                    barcodeTextSize={settings.barcodeTextSize}
+                    textFontFamily={settings.textFontFamily}
+                    extraLabelTextSize={settings.extraLabelTextSize}
                     widthPx={layout.itemWidthPx}
                     heightPx={layout.itemHeightPx}
                     paddingCm={settings.paddingCm}

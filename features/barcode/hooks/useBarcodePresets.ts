@@ -3,16 +3,37 @@
 import { useState, useSyncExternalStore } from "react";
 import {
   DEFAULT_BARCODE_SETTINGS,
+  BARCODE_FORMATS,
+  BARCODE_TEXT_FONTS,
   PAPER_SIZES,
   type BarcodeOrder,
+  type BarcodeFormat,
   type BarcodeSettings,
+  type BarcodeTextFontFamily,
+  type BarcodeTextPosition,
 } from "@/features/barcode/config";
 
 export interface SavedPreset
-  extends Omit<BarcodeSettings, "barcodeOrder" | "sequenceModifiers"> {
+  extends Omit<
+    BarcodeSettings,
+    | "barcodeOrder"
+    | "sequenceModifiers"
+    | "barcodeFormat"
+    | "showBarcodeText"
+    | "barcodeTextPosition"
+    | "barcodeTextSize"
+    | "textFontFamily"
+    | "extraLabelTextSize"
+  > {
   name: string;
   barcodeOrder?: BarcodeOrder;
   sequenceModifiers?: BarcodeSettings["sequenceModifiers"];
+  barcodeFormat?: BarcodeFormat;
+  showBarcodeText?: boolean;
+  barcodeTextPosition?: BarcodeTextPosition;
+  barcodeTextSize?: number;
+  textFontFamily?: BarcodeTextFontFamily;
+  extraLabelTextSize?: number;
   extraLabels?: { ids: string; text: string }[];
 }
 
@@ -79,6 +100,27 @@ function isSavedPreset(value: unknown): value is SavedPreset {
     (preset.barcodeOrder === undefined ||
       preset.barcodeOrder === "columns" ||
       preset.barcodeOrder === "rows") &&
+    (preset.barcodeFormat === undefined ||
+      BARCODE_FORMATS.some((format) => format.value === preset.barcodeFormat)) &&
+    (preset.showBarcodeText === undefined ||
+      typeof preset.showBarcodeText === "boolean") &&
+    (preset.barcodeTextPosition === undefined ||
+      preset.barcodeTextPosition === "top" ||
+      preset.barcodeTextPosition === "bottom") &&
+    (preset.barcodeTextSize === undefined ||
+      (typeof preset.barcodeTextSize === "number" &&
+        Number.isFinite(preset.barcodeTextSize) &&
+        preset.barcodeTextSize >= 6 &&
+        preset.barcodeTextSize <= 36)) &&
+    (preset.textFontFamily === undefined ||
+      BARCODE_TEXT_FONTS.some(
+        (font) => font.value === preset.textFontFamily
+      )) &&
+    (preset.extraLabelTextSize === undefined ||
+      (typeof preset.extraLabelTextSize === "number" &&
+        Number.isFinite(preset.extraLabelTextSize) &&
+        preset.extraLabelTextSize >= 6 &&
+        preset.extraLabelTextSize <= 36)) &&
     numericSettings.every(
       (key) => typeof preset[key] === "number" && Number.isFinite(preset[key])
     ) &&
@@ -184,6 +226,20 @@ export default function useBarcodePresets({
       ...presetSettings,
       barcodeOrder:
         preset.barcodeOrder ?? DEFAULT_BARCODE_SETTINGS.barcodeOrder,
+      barcodeFormat:
+        preset.barcodeFormat ?? DEFAULT_BARCODE_SETTINGS.barcodeFormat,
+      showBarcodeText:
+        preset.showBarcodeText ?? DEFAULT_BARCODE_SETTINGS.showBarcodeText,
+      barcodeTextPosition:
+        preset.barcodeTextPosition ??
+        DEFAULT_BARCODE_SETTINGS.barcodeTextPosition,
+      barcodeTextSize:
+        preset.barcodeTextSize ?? DEFAULT_BARCODE_SETTINGS.barcodeTextSize,
+      textFontFamily:
+        preset.textFontFamily ?? DEFAULT_BARCODE_SETTINGS.textFontFamily,
+      extraLabelTextSize:
+        preset.extraLabelTextSize ??
+        DEFAULT_BARCODE_SETTINGS.extraLabelTextSize,
       sequenceModifiers:
         preset.sequenceModifiers ??
         extraLabels?.map((label) => ({ ...label })) ??
