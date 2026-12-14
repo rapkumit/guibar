@@ -1,18 +1,21 @@
 "use client";
 
-import BarcodeTag from "./BarcodeTag";
-import { PAPER_SIZES, type BarcodeSettings } from "../config";
-import { matchesBarcodeId } from "../lib/labels";
-import type { BarcodeLayout } from "../lib/layout";
+import BarcodeTag from "@/features/barcode/components/BarcodeTag";
+import BarcodeCountSummary from "@/features/barcode/components/BarcodeCountSummary";
+import { PAPER_SIZES, type BarcodeSettings } from "@/features/barcode/config";
+import { matchesBarcodeId } from "@/features/barcode/lib/labels";
+import type { BarcodeLayout } from "@/features/barcode/lib/layout";
 
 interface BarcodePreviewProps {
   settings: BarcodeSettings;
   layout: BarcodeLayout;
+  fontFamilyForRendering: string;
 }
 
 export default function BarcodePreview({
   settings,
   layout,
+  fontFamilyForRendering,
 }: BarcodePreviewProps) {
   const selectedPaper = PAPER_SIZES[settings.paperType];
 
@@ -49,6 +52,10 @@ export default function BarcodePreview({
             display: none !important;
           }
 
+          .no-print {
+            display: none !important;
+          }
+
           .print-page {
             display: block !important;
             box-shadow: none !important;
@@ -72,7 +79,8 @@ export default function BarcodePreview({
         }
       `}</style>
 
-      <main className="print-preview @container flex min-w-0 flex-1 flex-col items-center gap-8 overflow-auto p-3 sm:p-5 xl:p-8">
+      <main className="print-preview @container flex min-w-0 flex-1 flex-col items-center gap-5 overflow-auto bg-zinc-100 p-3 sm:p-5 xl:gap-6 xl:p-8 dark:bg-zinc-950">
+        <BarcodeCountSummary layout={layout} />
         {layout.pages.length === 0 ? (
           <div
             style={{
@@ -81,7 +89,7 @@ export default function BarcodePreview({
             }}
             className="flex items-center justify-center rounded-sm border border-gray-400 bg-white text-gray-400 shadow-lg"
           >
-            Click &quot;Generate&quot; to build sequence
+            No barcodes to preview. Check the sequence range and copy counts.
           </div>
         ) : (
           layout.pages.map((pageItems, pageIdx) => (
@@ -97,21 +105,32 @@ export default function BarcodePreview({
             >
               <div
                 style={{
+                  ...(settings.barcodeOrder === "rows"
+                    ? { width: `${layout.printableWidthPx}px` }
+                    : {}),
                   height: `${layout.printableHeightPx}px`,
                   gap: `${layout.gapPx}px`,
                 }}
-                className="flex flex-col flex-wrap content-start items-start"
+                className={`flex flex-wrap content-start items-start ${
+                  settings.barcodeOrder === "rows" ? "flex-row" : "flex-col"
+                }`}
               >
                 {pageItems.map((item, itemIdx) => (
                   <BarcodeTag
                     key={`${pageIdx}-${itemIdx}`}
                     value={item.numStr}
                     displayValue={item.display}
+                    barcodeFormat={settings.barcodeFormat}
+                    showBarcodeText={settings.showBarcodeText}
+                    barcodeTextPosition={settings.barcodeTextPosition}
+                    barcodeTextSize={settings.barcodeTextSize}
+                    fontFamilyForRendering={fontFamilyForRendering}
+                    extraLabelTextSize={settings.extraLabelTextSize}
                     widthPx={layout.itemWidthPx}
                     heightPx={layout.itemHeightPx}
                     paddingCm={settings.paddingCm}
                     extraLabelText={
-                      settings.extraLabels.find((label) =>
+                      settings.sequenceModifiers.find((label) =>
                         matchesBarcodeId(label.ids, item.numStr)
                       )?.text
                     }
