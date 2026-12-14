@@ -17,9 +17,10 @@
 - **Custom Text & Labels:** Show or hide readable text (above or below the bars) and add extra text—such as prices—to specific IDs, comma-separated lists, or hyphenated ranges.
 - **Typography & Custom Fonts:** Adjust text sizes and import your own WOFF2, WOFF, TTF, or OTF fonts locally in your browser.
 - **Flexible Sheet Layout:** Customize paper size, margins, tag dimensions, spacing, padding, and fill order (by row or column).
+- **Automatic Saving:** Your current barcode settings are saved as you edit them.
 - **Print Preview & Presets:** Preview sheets responsively before printing and modify presets in your browser.
 
-**NOTE:** Your presets stay on your device. Guibar stores them in this browser; they are not uploaded or synced to other devices. (will be adding that feature in future releases)
+**NOTE:** Your current settings and presets stay on your device. Guibar stores them in this browser; they are not uploaded or synced to other devices. (will be adding that feature in future releases)
 
 ## Development
 
