@@ -7,12 +7,8 @@ import useBarcodeSettings from "@/features/barcode/hooks/useBarcodeSettings";
 import { createBarcodeLayout } from "@/features/barcode/lib/layout";
 
 export default function BarcodeGenerator() {
-  const {
-    settings,
-    generatedSequence,
-    handleSettingsChange,
-    settingsStorageNotice,
-  } = useBarcodeSettings();
+  const { settings, generatedSequence, handleSettingsChange } =
+    useBarcodeSettings();
   const fontSettings = useBarcodeFonts({
     selectedFont: settings.textFontFamily,
     onSettingsChange: handleSettingsChange,
@@ -24,7 +20,6 @@ export default function BarcodeGenerator() {
       <BarcodeSidebar
         settings={settings}
         onSettingsChange={handleSettingsChange}
-        settingsStorageNotice={settingsStorageNotice}
         importedFonts={fontSettings.importedFonts}
         isLoadingFonts={fontSettings.isLoadingFonts}
         fontNotice={fontSettings.fontNotice}
