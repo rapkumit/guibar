@@ -10,6 +10,7 @@ import BarcodeSettingsForm from "@/features/barcode/components/BarcodeSettingsFo
 interface BarcodeSidebarProps {
   settings: BarcodeSettings;
   onSettingsChange: (changes: Partial<BarcodeSettings>) => void;
+  settingsStorageNotice: string;
   importedFonts: ImportedBarcodeFont[];
   isLoadingFonts: boolean;
   fontNotice: string;
@@ -22,6 +23,7 @@ interface BarcodeSidebarProps {
 export default function BarcodeSidebar({
   settings,
   onSettingsChange,
+  settingsStorageNotice,
   importedFonts,
   isLoadingFonts,
   fontNotice,
@@ -70,6 +72,13 @@ export default function BarcodeSidebar({
             settings={settings}
             onSettingsChange={onSettingsChange}
           />
+          <p
+            className="rounded-lg bg-gray-50 px-3 py-2 text-xs leading-relaxed text-gray-600 dark:bg-zinc-800 dark:text-gray-300"
+            role="status"
+            aria-live="polite"
+          >
+            {settingsStorageNotice}
+          </p>
           <BarcodeSettingsForm
             settings={settings}
             onSettingsChange={onSettingsChange}
