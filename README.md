@@ -14,6 +14,7 @@
 
 - Generate a numbered sequence of barcodes with a custom prefix, suffix, and increment.
 - Print multiple copies of each barcode ID.
+- Choose whether barcodes fill down columns or across rows.
 - Customize paper size, page margins, tag dimensions, spacing, and padding.
 - Add text, such as prices — to individual IDs or groups of comma-separated or a hyphen-range of IDs.
 - Save named presets in your browser for settings you use often.

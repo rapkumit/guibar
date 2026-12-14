@@ -9,6 +9,7 @@ export interface BarcodeItem {
 export interface BarcodeLayout {
   paperWidthPx: number;
   paperHeightPx: number;
+  printableWidthPx: number;
   printableHeightPx: number;
   marginPx: number;
   gapPx: number;
@@ -133,6 +134,7 @@ export function createBarcodeLayout(
   return {
     paperWidthPx,
     paperHeightPx,
+    printableWidthPx,
     printableHeightPx,
     marginPx,
     gapPx,

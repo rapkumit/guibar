@@ -103,10 +103,15 @@ export default function BarcodePreview({
             >
               <div
                 style={{
+                  ...(settings.barcodeOrder === "rows"
+                    ? { width: `${layout.printableWidthPx}px` }
+                    : {}),
                   height: `${layout.printableHeightPx}px`,
                   gap: `${layout.gapPx}px`,
                 }}
-                className="flex flex-col flex-wrap content-start items-start"
+                className={`flex flex-wrap content-start items-start ${
+                  settings.barcodeOrder === "rows" ? "flex-row" : "flex-col"
+                }`}
               >
                 {pageItems.map((item, itemIdx) => (
                   <BarcodeTag

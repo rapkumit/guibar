@@ -5,6 +5,8 @@ export const PAPER_SIZES = {
   A3: { widthMm: 297, heightMm: 420, label: "A3 (297 x 420 mm)" },
 };
 
+export type BarcodeOrder = "columns" | "rows";
+
 export interface BarcodeSettings {
   prefix: string;
   suffix: string;
@@ -12,6 +14,7 @@ export interface BarcodeSettings {
   endVal: number;
   increment: number;
   paperType: keyof typeof PAPER_SIZES;
+  barcodeOrder: BarcodeOrder;
   marginCm: number;
   pcsPerCode: number;
   barcodeWidthCm: number;
@@ -28,6 +31,7 @@ export const DEFAULT_BARCODE_SETTINGS: BarcodeSettings = {
   endVal: 10,
   increment: 1,
   paperType: "A4",
+  barcodeOrder: "columns",
   marginCm: 1,
   pcsPerCode: 16,
   barcodeWidthCm: 3,

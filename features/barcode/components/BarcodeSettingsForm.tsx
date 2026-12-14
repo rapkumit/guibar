@@ -134,6 +134,28 @@ export default function BarcodeSettingsForm({
               ))}
             </select>
           </div>
+          <div className="space-y-1.5">
+            <label
+              htmlFor="barcode-order"
+              className="block text-xs font-semibold text-gray-600 dark:text-zinc-300"
+            >
+              Barcode order
+            </label>
+            <select
+              id="barcode-order"
+              value={settings.barcodeOrder}
+              onChange={(event) =>
+                updateSettings({
+                  barcodeOrder:
+                    event.target.value as BarcodeSettings["barcodeOrder"],
+                })
+              }
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 font-sans text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-800"
+            >
+              <option value="columns">Down columns</option>
+              <option value="rows">Across rows</option>
+            </select>
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-gray-600 dark:text-zinc-300">Page margin (cm)</label>

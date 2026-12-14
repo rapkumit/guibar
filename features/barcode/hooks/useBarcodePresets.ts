@@ -1,10 +1,17 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { PAPER_SIZES, type BarcodeSettings } from "@/features/barcode/config";
+import {
+  DEFAULT_BARCODE_SETTINGS,
+  PAPER_SIZES,
+  type BarcodeOrder,
+  type BarcodeSettings,
+} from "@/features/barcode/config";
 
-interface SavedPreset extends Omit<BarcodeSettings, "sequenceModifiers"> {
+interface SavedPreset
+  extends Omit<BarcodeSettings, "barcodeOrder" | "sequenceModifiers"> {
   name: string;
+  barcodeOrder?: BarcodeOrder;
   sequenceModifiers?: BarcodeSettings["sequenceModifiers"];
   extraLabels?: { ids: string; text: string }[];
 }
@@ -68,6 +75,9 @@ function isSavedPreset(value: unknown): value is SavedPreset {
     typeof preset.suffix === "string" &&
     typeof preset.paperType === "string" &&
     preset.paperType in PAPER_SIZES &&
+    (preset.barcodeOrder === undefined ||
+      preset.barcodeOrder === "columns" ||
+      preset.barcodeOrder === "rows") &&
     numericSettings.every(
       (key) => typeof preset[key] === "number" && Number.isFinite(preset[key])
     ) &&
@@ -168,6 +178,8 @@ export default function useBarcodePresets({
     const { name, extraLabels, ...presetSettings } = preset;
     onSettingsChange({
       ...presetSettings,
+      barcodeOrder:
+        preset.barcodeOrder ?? DEFAULT_BARCODE_SETTINGS.barcodeOrder,
       sequenceModifiers:
         preset.sequenceModifiers ??
         extraLabels?.map((label) => ({ ...label })) ??
